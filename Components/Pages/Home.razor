@@ -1,0 +1,49 @@
+@page "/"
+@rendermode InteractiveServer
+
+<PageTitle>InputFile circuit disconnect repro</PageTitle>
+
+<div class="p-4">
+    <h1>InputFile – Blazor Server circuit disconnect (Chrome mobile)</h1>
+
+    <div class="alert alert-info mt-3 mb-4">
+        <strong>How to reproduce:</strong> On Chrome on a mobile device (or Chrome DevTools device emulation), tap
+        <strong>Browse</strong>, leave the native file picker open for 5–10 seconds, then select a file.
+        If the SignalR circuit disconnects while the picker is open, <code>OnChange</code> never runs and the
+        selected file will not appear below.
+    </div>
+
+    <div class="card p-3 mb-3">
+        <InputFile id="fileInput"
+                   OnChange="OnFileChanged"
+                   class="d-block w-100"
+                   style="opacity: 0; height: 3rem; cursor: pointer;" />
+        <label for="fileInput" class="btn btn-primary mb-0">
+            Browse
+        </label>
+    </div>
+
+    @if (_selectedFile is not null)
+    {
+        <div class="alert alert-success">
+            Selected: <strong>@_selectedFile.Name</strong> (@_selectedFile.Size bytes)
+        </div>
+    }
+
+    @if (_lastChangeTime is not null)
+    {
+        <p class="text-muted small">InputFile <code>OnChange</code> last fired: <strong>@_lastChangeTime</strong></p>
+    }
+</div>
+
+@code {
+    private IBrowserFile? _selectedFile;
+    private string? _lastChangeTime;
+
+    private void OnFileChanged(InputFileChangeEventArgs e)
+    {
+        var files = e.GetMultipleFiles();
+        _selectedFile = files.Count > 0 ? files[0] : null;
+        _lastChangeTime = DateTime.Now.ToString("HH:mm:ss.fff");
+    }
+}
